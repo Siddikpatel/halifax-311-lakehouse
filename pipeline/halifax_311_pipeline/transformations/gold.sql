@@ -19,7 +19,7 @@ FROM silver_requests
 WHERE closed_at IS NULL;
 
 CREATE OR REFRESH MATERIALIZED VIEW gold_requests_by_district
-COMMENT 'Volume of requests by district and community'
+COMMENT 'Volume of requests and not resolved requests by district and community'
 AS SELECT
     community,
     district,
@@ -27,3 +27,9 @@ AS SELECT
     count(*) FILTER(WHERE status != 'CLOSED') AS not_resolved_requests
 FROM silver_requests
 GROUP BY community, district;
+
+CREATE OR REFRESH MATERIALIZED VIEW gold_requests_by_type_month
+COMMENT 'Request volume by request_category and month'
+AS SELECT date_trunc('MONTH', opened_at) as request_month, request_category, count(*) AS requests
+FROM silver_requests
+GROUP BY ALL;
